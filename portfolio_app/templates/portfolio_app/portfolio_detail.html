@@ -3,7 +3,7 @@
 
 {%block content%}
 
-<h2 class="fw-normal mt-2">{{portfolio.student.name}}: {{portfolio.title}}</h2>
+<h2 class="fw-normal mt-2"><strong>{{portfolio.student.name}}:</strong> {{portfolio.title}}</h2>
 
 <p class="mt-3"><strong>Status:</strong> {{portfolio.is_active|yesno:"Active,Inactive"}}</p>
 <p><strong>Contact Email:</strong> {{portfolio.contact_email}}</p>
@@ -17,7 +17,7 @@
     {% endfor %}
 </p>
 
-{% url 'project_create' as project_create %}
+{% url 'project_create' pk=portfolio.pk as project_create %}
 {% bootstrap_button button_type="link" button_class="btn btn-success" content="Add a Project" href=project_create %}
 {% url 'portfolio_update' portfolio.pk as portfolio_update %}
 {% bootstrap_button button_type="link" button_class="btn btn-info" content="Edit Portfolio" href=portfolio_update %}

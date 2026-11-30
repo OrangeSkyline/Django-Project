@@ -1,5 +1,5 @@
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from .models import Portfolio, Project, Student
 from django.urls import reverse_lazy
@@ -53,7 +53,7 @@ class ProjectDetailView(DetailView):
 class StudentCreateView(CreateView):
     model = Student
     fields = ['name','email','major']
-    template_name = "portfolio_app/student_form_create.html"
+    template_name = "portfolio_app/student_form_create.html"    
     success_url = reverse_lazy('student_list')
     
 # CBV for Creating a Portfolio
@@ -61,6 +61,21 @@ class PortfolioCreateView(CreateView):
     model = Portfolio
     fields = ['student','title','about','is_active']
     template_name = "portfolio_app/portfolio_form_create.html"
+    
+    def dispatch(self, request, *args, **kwargs):
+        self.student = get_object_or_404(Student, pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+    
+    def get_initial(self):
+        initial = super().get_initial()
+        initial["student"] = self.student
+        return initial
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["student"] = self.student
+        return context
+    
     success_url = reverse_lazy('portfolio_list')
     
 # CBV for Updating a Project
@@ -68,6 +83,20 @@ class ProjectCreateView(CreateView):
     model = Project
     fields = ['portfolio','title','description',]
     template_name = "portfolio_app/project_form_create.html"
+    
+    def dispatch(self, request, *args, **kwargs):
+        self.portfolio = get_object_or_404(Portfolio, pk=kwargs["pk"])
+        return super().dispatch(request, *args, **kwargs)
+    
+    def get_initial(self):
+        initial = super().get_initial()
+        initial["portfolio"] = self.portfolio
+        return initial
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["portfolio"] = self.portfolio
+        return context
     
     def get_success_url(self):
         return reverse_lazy('portfolio_detail', kwargs={'pk': self.object.portfolio_id})

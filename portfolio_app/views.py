@@ -84,15 +84,18 @@ class ProjectCreateView(CreateView):
     fields = ['portfolio','title','description',]
     template_name = "portfolio_app/project_form_create.html"
     
+    # Checks the HTTP Method, and routes it to the matching handler.
     def dispatch(self, request, *args, **kwargs):
         self.portfolio = get_object_or_404(Portfolio, pk=kwargs["pk"])
         return super().dispatch(request, *args, **kwargs)
     
+    # Pre-fills forms by returning a list of default values.
     def get_initial(self):
         initial = super().get_initial()
         initial["portfolio"] = self.portfolio
         return initial
     
+    # Gives the previous functions access to the variables in the HTML Template.
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["portfolio"] = self.portfolio
